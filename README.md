@@ -2,17 +2,33 @@
 
 Share up to 1 MiB (1,048,576 UTF-8 bytes) of text through a link. No account or file upload is involved. The Maven modules use Spring Boot 4.2.0 with Java 25 LTS and Vue 3 with Vite. Each message lives in a private Azure blob. Local development uses Azurite and requires no separate database.
 
-## Run locally
+## Run with Docker Compose
+
+Choose one Compose file. Both start Azurite, Spring Boot and Nginx. Open [FadeDrop](http://127.0.0.1:8081) on the Docker host. Set `FADEDROP_PORT` to change the frontend port. For external access, put an HTTPS reverse proxy in front of this loopback address.
+
+### Build from local sources
 
 From the repository root, run
 
 ```sh
-docker compose up --build --wait
+docker compose up --wait
 ```
 
-Open [FadeDrop](http://127.0.0.1:8081). Links created on this address work only on this computer. Nginx serves Vue and proxies `/api` to Spring Boot. The local Compose configuration explicitly connects the backend to Azurite.
+[compose.yaml](compose.yaml) builds both modules from the current checkout using the Docker build cache. It also exposes Azurite on `127.0.0.1:10000` for local development. Set `AZURITE_PORT` to change this port. Stop the stack with `docker compose down`.
 
-Use `docker compose down` to stop the stack. The named volume `azurite-data` keeps the emulator data across restarts. Removing the volume deletes the local messages. You can override the host ports using `FADEDROP_PORT` (8081) and `AZURITE_PORT` (10000).
+### Run the latest GitHub Packages images
+
+Copy [compose.ghcr.yaml](compose.ghcr.yaml) to the Docker host. This file works on its own. Run the same command for the first start and subsequent updates.
+
+```sh
+docker compose -f compose.ghcr.yaml up --wait
+```
+
+Compose pulls `ghcr.io/sematrix/fadedrop-backend:latest` and `ghcr.io/sematrix/fadedrop-frontend:latest` on each start with `up`. Azurite is accessible only inside the Compose network. Stop the stack with `docker compose -f compose.ghcr.yaml down`.
+
+### Keep stored messages
+
+Both variants mount the named volume `azurite-data` at `/data`. On the same Docker host, keep the same Compose project name when updating or switching between files to reuse the volume. By default, Compose derives the project name from the directory. Avoid `down -v` if you want to keep the messages.
 
 ## Build the Docker images
 
