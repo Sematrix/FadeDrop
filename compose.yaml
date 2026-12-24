@@ -8,6 +8,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    pull_policy: build
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--request", "OPTIONS", "http://127.0.0.1:8080/api/messages"]
       interval: 5s
@@ -19,6 +20,7 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+    pull_policy: build
     depends_on:
       backend:
         condition: service_healthy
