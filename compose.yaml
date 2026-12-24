@@ -7,7 +7,7 @@ services:
         condition: service_healthy
     build:
       context: .
-      target: backend
+      dockerfile: backend/Dockerfile
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--request", "OPTIONS", "http://127.0.0.1:8080/api/messages"]
       interval: 5s
@@ -18,7 +18,7 @@ services:
   frontend:
     build:
       context: .
-      target: frontend
+      dockerfile: frontend/Dockerfile
     depends_on:
       backend:
         condition: service_healthy
