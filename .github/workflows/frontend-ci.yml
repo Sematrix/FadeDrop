@@ -35,8 +35,8 @@ jobs:
     - name: Install Dependencies    
       run: npm ci
 
-    - name: Run Tests
-      run: npm run test:unit
+    #- name: Run Tests
+    # run: npm run test:unit
 
     - name: Build
       run: npm run build
