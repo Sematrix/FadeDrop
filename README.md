@@ -1,6 +1,6 @@
 # FadeDrop
 
-Share up to 1 MiB (1,048,576 UTF-8 bytes) of text through a link. No account or file upload is involved. The Maven modules use Spring Boot 4.2.0 with Java 21 and Vue 3 with Vite. Each message lives in a private Azure blob. Local development uses Azurite and requires no separate database.
+Share up to 1 MiB (1,048,576 UTF-8 bytes) of text through a link. No account or file upload is involved. The Maven modules use Spring Boot 4.2.0 with Java 25 LTS and Vue 3 with Vite. Each message lives in a private Azure blob. Local development uses Azurite and requires no separate database.
 
 ## Run locally
 
@@ -14,11 +14,22 @@ Open [FadeDrop](http://127.0.0.1:8081). Links created on this address work only 
 
 Use `docker compose down` to stop the stack. The named volume `azurite-data` keeps the emulator data across restarts. Removing the volume deletes the local messages. You can override the host ports using `FADEDROP_PORT` (8081) and `AZURITE_PORT` (10000).
 
+## Build the Docker images
+
+Run both builds from the repository root so Docker can access the parent `pom.xml` and `docker/nginx.conf`.
+
+```sh
+docker build -f backend/Dockerfile -t fadedrop-backend .
+docker build -f frontend/Dockerfile -t fadedrop-frontend .
+```
+
+Docker Compose and the [Docker Publish workflow](.github/workflows/docker-publish.yml) use the same Dockerfiles. On `main`, the workflow publishes both images to GitHub Container Registry with the `latest` and commit SHA tags.
+
 ## Develop with IntelliJ IDEA or Maven
 
-Start storage with `docker compose up -d --wait azurite` on the default port. Open [pom.xml](pom.xml) as a Maven project, select JDK 21 and run the **FadeDrop** configuration. It starts both modules. Open [the Vite development server](http://127.0.0.1:5173). Vite proxies API requests to port 8080.
+Start storage with `docker compose up -d --wait azurite` on the default port. Open [pom.xml](pom.xml) as a Maven project, select JDK 25 and run the **FadeDrop** configuration. It starts both modules. Open [the Vite development server](http://127.0.0.1:5173). Vite proxies API requests to port 8080.
 
-Alternatively, run the following commands in separate terminals with Maven and JDK 21.
+Alternatively, run the following commands in separate terminals with Maven and JDK 25.
 
 ```sh
 mvn -pl backend spring-boot:run
@@ -67,7 +78,7 @@ HKDF derives a distinct AES key and access proof from the secret. The server sto
 
 ## Run the unit test
 
-Run the following command from the project root with Maven and JDK 21, locally or in a GitHub Actions step.
+Run the following command from the project root with Maven and JDK 25, locally or in a GitHub Actions step.
 
 ```sh
 mvn -B -pl backend -DfailIfNoTests=true test
